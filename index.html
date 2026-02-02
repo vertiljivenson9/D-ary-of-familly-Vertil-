@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de la Familia Vertil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Dancing+Script:wght@400;700&family=IM+Fell+English&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink-color: #2F2B28;
+            --ink-color-2: #3A342F;
+            --parchment: #f8f3e6;
+            --parchment-dark: #e8dcc9;
+            --parchment-stain: #d9c9a7;
+            --gold: #d4af37;
+            --gold-dark: #b8941f;
+            --bronze: #8B6B3D;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --blood-stain: rgba(139, 0, 0, 0.15);
+            --coffee-stain: rgba(101, 67, 33, 0.2);
+            --light-radius: 200px;
+        }
+
+        body {
+            font-family: 'IM Fell English', serif;
+            background: linear-gradient(135deg, #1a0f0a 0%, #0a0705 100%);
+            color: #3d2c1e;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+            position: relative;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="30" viewBox="0 0 24 30"><path fill="%23d4af37" d="M12 2C8 2 4 6 4 10c0 4 8 18 8 18s8-14 8-18c0-4-4-8-8-8zm0 5c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3z"/></svg>'), auto;
+        }
+
+        /* Efecto de iluminación dinámica */
+        .dynamic-light {
+            position: fixed;
+            width: var(--light-radius);
+            height: var(--light-radius);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0.1) 40%, rgba(212, 175, 55, 0) 70%);
+            pointer-events: none;
+            z-index: 5;
+            mix-blend-mode: overlay;
+            transition: transform 0.1s ease-out;
+            opacity: 0.8;
+            filter: blur(10px);
+            display: none;
+        }
+
+        /* Partículas de polvo */
+        .dust-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            overflow: hidden;
+        }
+
+        .dust-particle {
+            position: absolute;
+            background-color: rgba(212, 175, 55, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 6;
+            transition: transform 0.5s, opacity 0.5s, box-shadow 0.5s;
+        }
+
+        .dust-particle.highlight {
+            background-color: rgba(212, 175, 55, 0.6);
+            box-shadow: 0 0 10px 2px rgba(212, 175, 55, 0.7);
+            transform: scale(1.5);
+        }
+
+        /* Sonido controls */
+        .sound-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 20;
+            display: flex;
+            gap: 10px;
+        }
+
+        .sound-btn {
+            background: rgba(26, 15, 10, 0.8);
+            color: var(--gold);
+            border: 1px solid var(--bronze);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .sound-btn:hover {
+            background: rgba(42, 25, 15, 0.9);
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .sound-btn.active {
+            background: rgba(212, 175, 55, 0.2);
+            color: #fff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #e6d5b8;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .header h1 {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 3.5rem;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            font-style: italic;
+        }
+
+        /* Closed Book con cerrojo */
+        .book-closed {
+            position: relative;
+            width: 450px;
+            height: 600px;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            cursor: pointer;
+            margin: 30px auto;
+        }
+
+        .book-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://res.cloudinary.com/dcclzhsim/image/upload/v1770049102/IMG_1491_ssw3jh.jpg');
+            background-size: cover;
+            background-position: center;
+            border-radius: 5px 15px 15px 5px;
+            transform-origin: left center;
+            box-shadow: 
+                inset 5px 0 30px rgba(0, 0, 0, 0.8),
+                0 10px 40px rgba(0, 0, 0, 0.7),
+                0 0 0 1px rgba(139, 69, 19, 0.5);
+            border-left: 8px solid #2c1810;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        /* Cerrojo metálico */
+        .lock-container {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            z-index: 15;
+            cursor: pointer;
+            transition: all 0.5s;
+        }
+
+        .lock {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #aaa 0%, #777 50%, #555 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.7),
+                inset 0 2px 5px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+            position: relative;
+            border: 2px solid #444;
+        }
+
+        .lock:before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 25px;
+            background: linear-gradient(to bottom, #888 0%, #666 100%);
+            border-radius: 5px;
+            top: -20px;
+            border: 2px solid #444;
+        }
+
+        .lock:after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 15px;
+            background: #555;
+            border-radius: 0 0 5px 5px;
+            top: -5px;
+        }
+
+        .lock i {
+            color: #333;
+            font-size: 1.5rem;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+        }
+
+        .lock-container:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .lock-container:hover .lock {
+            box-shadow: 
+                0 5px 20px rgba(0, 0, 0, 0.8),
+                inset 0 2px 5px rgba(255, 255, 255, 0.4),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .lock-container.unlocked .lock {
+            background: radial-gradient(circle at 30% 30%, #d4af37 0%, #b8941f 50%, #9a7a14 100%);
+            transform: rotate(45deg);
+        }
+
+        .lock-container.unlocked .lock i {
+            color: #ffd700;
+        }
+
+        /* Modal de contraseña */
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .password-modal.active {
+            display: flex;
+        }
+
+        .password-form {
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f0a 100%);
+            padding: 40px;
+            border-radius: 10px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.5);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .password-form h2 {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .password-form p {
+            color: #e6d5b8;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(26, 15, 10, 0.8);
+            border: 1px solid var(--bronze);
+            border-radius: 5px;
+            color: var(--gold);
+            font-size: 1.2rem;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .password-submit {
+            background: linear-gradient(to bottom, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #1a0f0a;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .password-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
+        }
+
+        .password-hint {
+            color: #b8941f;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .password-error {
+            color: #ff6b6b;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .password-error.show {
+            display: block;
+        }
+
+        .book-spine {
+            position: absolute;
+            width: 40px;
+            height: 100%;
+            background: linear-gradient(90deg, #1a0f0a 0%, #3d2c1e 100%);
+            left: -40px;
+            border-radius: 5px 0 0 5px;
+            box-shadow: inset -5px 0 15px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+        }
+
+        /* Cinta marcadora */
+        .bookmark-ribbon {
+            position: absolute;
+            width: 25px;
+            height: 120px;
+            background: linear-gradient(to right, #8B0000 0%, #B22222 50%, #8B0000 100%);
+            top: 50px;
+            left: -15px;
+            border-radius: 3px;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            z-index: 5;
+            transition: all 0.3s;
+        }
+
+        .bookmark-ribbon:before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 12.5px solid transparent;
+            border-right: 12.5px solid transparent;
+            border-top: 15px solid #8B0000;
+            bottom: -15px;
+            left: 0;
+        }
+
+        .bookmark-ribbon:hover {
+            transform: translateX(5px);
+            box-shadow: 4px 0 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .bookmark-menu {
+            position: absolute;
+            top: 50px;
+            left: 30px;
+            background: rgba(26, 15, 10, 0.95);
+            border: 1px solid var(--bronze);
+            border-radius: 5px;
+            padding: 15px;
+            min-width: 180px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7);
+            z-index: 20;
+            display: none;
+        }
+
+        .bookmark-menu.active {
+            display: block;
+        }
+
+        .bookmark-menu h3 {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--bronze);
+            padding-bottom: 8px;
+        }
+
+        .bookmark-option {
+            color: #e6d5b8;
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bookmark-option:hover {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+        }
+
+        .bookmark-option .page-indicator {
+            background: var(--bronze);
+            color: #e6d5b8;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .book-pages-edge {
+            position: absolute;
+            width: 30px;
+            height: 100%;
+            background: #f5f0e6;
+            left: -30px;
+            border-radius: 2px 0 0 2px;
+            box-shadow: 
+                inset -3px 0 10px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(139, 69, 19, 0.2);
+        }
+
+        .book-closed:hover {
+            transform: perspective(1200px) rotateY(10deg) translateY(-10px);
+        }
+
+        .book-closed:hover .book-cover {
+            transform: perspective(1200px) rotateY(-10deg);
+        }
+
+        .instruction {
+            text-align: center;
+            color: var(--gold);
+            margin-top: 20px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            transition: opacity 0.5s;
+        }
+
+        .book-closed:hover ~ .instruction {
+            opacity: 1;
+        }
+
+        /* Opened Book */
+        .book-opened {
+            display: none;
+            width: 90%;
+            max-width: 1000px;
+            height: 600px;
+            position: relative;
+            perspective: 1500px;
+            margin: 0 auto;
+        }
+
+        .book-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            top: 0;
+            background-color: var(--parchment);
+            background-image: 
+                linear-gradient(rgba(212, 175, 55, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 175, 55, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            box-shadow: 
+                inset 0 0 30px rgba(139, 69, 19, 0.2),
+                0 5px 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Manchas y roturas en páginas específicas */
+        .page.stain-coffee::before {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: var(--coffee-stain);
+            border-radius: 50%;
+            top: 100px;
+            right: 50px;
+            filter: blur(5px);
+            opacity: 0.7;
+        }
+
+        .page.stain-blood::before {
+            content: '';
+            position: absolute;
+            width: 120px;
+            height: 180px;
+            background: var(--blood-stain);
+            border-radius: 40% 60% 50% 50%;
+            top: 200px;
+            left: 80px;
+            transform: rotate(30deg);
+            filter: blur(3px);
+            opacity: 0.8;
+        }
+
+        .page.torn-corner::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            top: -10px;
+            right: -10px;
+            background: transparent;
+            border-top: 15px solid var(--parchment-dark);
+            border-right: 15px solid var(--parchment-dark);
+            border-bottom: 15px solid transparent;
+            border-left: 15px solid transparent;
+            border-radius: 0 0 0 10px;
+            box-shadow: 2px -2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .page.water-stain::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(101, 67, 33, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            filter: blur(10px);
+        }
+
+        .left-page {
+            left: 0;
+            border-radius: 5px 0 0 5px;
+            border-right: 1px solid rgba(139, 69, 19, 0.3);
+            transform-origin: right center;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .right-page {
+            right: 0;
+            border-radius: 0 5px 5px 0;
+            border-left: 1px solid rgba(139, 69, 19, 0.3);
+            transform-origin: left center;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 15px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .page-content::-webkit-scrollbar-track {
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 3px;
+        }
+
+        .page-content::-webkit-scrollbar-thumb {
+            background: rgba(139, 69, 19, 0.3);
+            border-radius: 3px;
+        }
+
+        .page-header {
+            text-align: center;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .page-header h2 {
+            font-family: 'Cinzel', serif;
+            color: #3d2c1e;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+        }
+
+        .page-number {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.2rem;
+            margin-top: 5px;
+        }
+
+        /* Tinta viva - efecto de escritura variable */
+        .diary-text {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: var(--ink-color);
+            padding: 10px;
+            letter-spacing: 0.5px;
+            transition: opacity 0.3s;
+        }
+
+        .diary-text.ink-fade {
+            animation: inkFade 0.5s ease-in-out;
+        }
+
+        @keyframes inkFade {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.85; }
+        }
+
+        .diary-text::placeholder {
+            color: rgba(61, 44, 30, 0.5);
+            font-style: italic;
+        }
+
+        /* Export button */
+        .export-button {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bronze);
+            color: #e6d5b8;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            z-index: 10;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .export-button:hover {
+            background: var(--gold);
+            color: #1a0f0a;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Navigation Controls */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .nav-btn {
+            background: #3d2c1e;
+            color: #e6d5b8;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: #5a412c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-indicator {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--gold);
+            padding: 10px 20px;
+            background: rgba(61, 44, 30, 0.7);
+            border-radius: 3px;
+        }
+
+        /* Close Book Button */
+        .close-book {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: rgba(61, 44, 30, 0.8);
+            color: #e6d5b8;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .close-book:hover {
+            background: rgba(90, 65, 44, 0.9);
+            transform: translateY(-2px);
+        }
+
+        /* Mobile swipe hint */
+        .swipe-hint {
+            display: none;
+            position: absolute;
+            bottom: -60px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: var(--gold);
+            font-size: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .book-closed {
+                width: 320px;
+                height: 450px;
+            }
+
+            .book-opened {
+                height: 500px;
+                width: 95%;
+            }
+
+            .page {
+                width: 100%;
+                padding: 25px;
+            }
+
+            .left-page {
+                border-radius: 5px 0 0 5px;
+            }
+
+            .right-page {
+                border-radius: 0 5px 5px 0;
+                display: none;
+            }
+
+            .show-single-page .right-page {
+                display: flex;
+            }
+
+            .show-single-page .left-page {
+                display: none;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .swipe-hint {
+                display: block;
+            }
+
+            .page-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .diary-text {
+                font-size: 1.2rem;
+            }
+
+            .lock-container {
+                right: 15px;
+            }
+
+            .lock {
+                width: 50px;
+                height: 50px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .book-closed {
+                width: 280px;
+                height: 400px;
+            }
+
+            .book-opened {
+                height: 450px;
+            }
+
+            .page {
+                padding: 20px;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+        }
+
+        /* Decorative elements */
+        .corner-decoration {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            opacity: 0.3;
+        }
+
+        .top-left {
+            top: 15px;
+            left: 15px;
+            border-top: 3px solid var(--gold);
+            border-left: 3px solid var(--gold);
+        }
+
+        .top-right {
+            top: 15px;
+            right: 15px;
+            border-top: 3px solid var(--gold);
+            border-right: 3px solid var(--gold);
+        }
+
+        .bottom-left {
+            bottom: 15px;
+            left: 15px;
+            border-bottom: 3px solid var(--gold);
+            border-left: 3px solid var(--gold);
+        }
+
+        .bottom-right {
+            bottom: 15px;
+            right: 15px;
+            border-bottom: 3px solid var(--gold);
+            border-right: 3px solid var(--gold);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #e6d5b8;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Status message */
+        .status {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(61, 44, 30, 0.9);
+            color: #e6d5b8;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .status.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Efecto de iluminación dinámica -->
+    <div class="dynamic-light" id="dynamicLight"></div>
+    
+    <!-- Partículas de polvo -->
+    <div class="dust-container" id="dustContainer"></div>
+    
+    <!-- Controles de sonido -->
+    <div class="sound-controls">
+        <button class="sound-btn" id="soundToggle" title="Activar/Desactivar sonidos">
+            <i class="fas fa-volume-up"></i>
+        </button>
+        <button class="sound-btn" id="ambienceToggle" title="Activar/Desactivar ambiente">
+            <i class="fas fa-fire"></i>
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Diario de la Familia Vertil</h1>
+            <p>Un antiguo diario que guarda los secretos de generaciones. Escribe con cuidado, pues la tinta recuerda.</p>
+        </div>
+
+        <!-- Modal de contraseña -->
+        <div class="password-modal" id="passwordModal">
+            <div class="password-form">
+                <h2><i class="fas fa-lock"></i> Cerrojo Ancestral</h2>
+                <p>Este diario ha sido protegido por siglos con un encantamiento familiar. Solo aquellos que conocen la fecha clave pueden acceder a sus páginas.</p>
+                <input type="password" class="password-input" id="passwordInput" placeholder="Introduce la fecha clave (DDMMAAAA)" maxlength="8">
+                <button class="password-submit" id="passwordSubmit">Desbloquear</button>
+                <p class="password-hint">Pista: El día en que se fundó la familia Vertil (01 de Enero de 1673)</p>
+                <div class="password-error" id="passwordError">Fecha incorrecta. Inténtalo de nuevo.</div>
+            </div>
+        </div>
+
+        <!-- Closed Book View -->
+        <div class="book-closed" id="closedBook">
+            <div class="book-spine">
+                <div class="bookmark-ribbon" id="bookmarkRibbon"></div>
+                <div class="bookmark-menu" id="bookmarkMenu">
+                    <h3>Índice Rápido</h3>
+                    <div class="bookmark-option" data-page="1">
+                        <span>Primera página</span>
+                        <span class="page-indicator">1</span>
+                    </div>
+                    <div class="bookmark-option" data-page="10">
+                        <span>Inicio del legado</span>
+                        <span class="page-indicator">10</span>
+                    </div>
+                    <div class="bookmark-option" data-page="42">
+                        <span>La página rota</span>
+                        <span class="page-indicator">42</span>
+                    </div>
+                    <div class="bookmark-option" data-page="50">
+                        <span>Mitad del viaje</span>
+                        <span class="page-indicator">50</span>
+                    </div>
+                    <div class="bookmark-option" data-page="90">
+                        <span>Final cercano</span>
+                        <span class="page-indicator">90</span>
+                    </div>
+                    <div class="bookmark-option" data-page="100">
+                        <span>Último secreto</span>
+                        <span class="page-indicator">100</span>
+                    </div>
+                </div>
+            </div>
+            <div class="book-pages-edge"></div>
+            <div class="book-cover"></div>
+            <div class="lock-container" id="lockContainer">
+                <div class="lock">
+                    <i class="fas fa-lock"></i>
+                </div>
+            </div>
+        </div>
+        <div class="instruction">Desbloquea el cerrojo para abrir el diario</div>
+        <div class="swipe-hint">Desliza hacia la izquierda para abrir en móvil</div>
+
+        <!-- Opened Book View -->
+        <div class="book-opened" id="openedBook">
+            <button class="close-book" id="closeBook">Cerrar Diario</button>
+            <button class="export-button" id="exportButton" title="Exportar diario">
+                <i class="fas fa-download"></i>
+            </button>
+            
+            <div class="book-inner">
+                <!-- Left Page -->
+                <div class="page left-page" id="leftPage">
+                    <div class="corner-decoration top-left"></div>
+                    <div class="corner-decoration bottom-left"></div>
+                    <div class="page-header">
+                        <h2>Diario de la Familia Vertil</h2>
+                        <div class="page-number">Página <span id="currentPageLeft">1</span></div>
+                    </div>
+                    <div class="page-content">
+                        <textarea class="diary-text" id="textLeft" placeholder="Escribe aquí tus pensamientos... La tinta se secará pero tus palabras quedarán preservadas para la eternidad."></textarea>
+                    </div>
+                </div>
+
+                <!-- Right Page -->
+                <div class="page right-page" id="rightPage">
+                    <div class="corner-decoration top-right"></div>
+                    <div class="corner-decoration bottom-right"></div>
+                    <div class="page-header">
+                        <h2>Continuación...</h2>
+                        <div class="page-number">Página <span id="currentPageRight">2</span></div>
+                    </div>
+                    <div class="page-content">
+                        <textarea class="diary-text" id="textRight" placeholder="Continúa tu historia en esta página..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-btn" id="prevBtn">
+                    <span>←</span> Anterior
+                </button>
+                <div class="page-indicator">
+                    Páginas <span id="currentPageDisplay">1-2</span> de 100
+                </div>
+                <button class="nav-btn" id="nextBtn">
+                    Siguiente <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>El Exquisito Diario • Todas las entradas se preservan en el almacenamiento local de tu navegador</p>
+        </div>
+    </div>
+
+    <!-- Status Message -->
+    <div class="status" id="statusMessage">Entrada guardada</div>
+
+    <!-- Audio elements (hidden) -->
+    <audio id="openSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-creaky-door-2304.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="pageSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-paper-2300.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="writeSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-pen-writing-244.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="ambienceSound" preload="auto" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-crackling-campfire-1330.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="lockSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-metal-click-1100.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Estado del diario
+        const TOTAL_PAGES = 100;
+        let currentPage = 1;
+        let isBookOpen = false;
+        let isMobile = false;
+        let isUnlocked = false;
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let soundsEnabled = true;
+        let ambienceEnabled = true;
+        let lastKeyTime = 0;
+        let inkVariationInterval;
+
+        // Elementos DOM
+        const closedBook = document.getElementById('closedBook');
+        const openedBook = document.getElementById('openedBook');
+        const closeBookBtn = document.getElementById('closeBook');
+        const textLeft = document.getElementById('textLeft');
+        const textRight = document.getElementById('textRight');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentPageLeft = document.getElementById('currentPageLeft');
+        const currentPageRight = document.getElementById('currentPageRight');
+        const currentPageDisplay = document.getElementById('currentPageDisplay');
+        const statusMessage = document.getElementById('statusMessage');
+        const bookInner = document.querySelector('.book-inner');
+        const leftPage = document.getElementById('leftPage');
+        const rightPage = document.getElementById('rightPage');
+        const dynamicLight = document.getElementById('dynamicLight');
+        const dustContainer = document.getElementById('dustContainer');
+        const lockContainer = document.getElementById('lockContainer');
+        const passwordModal = document.getElementById('passwordModal');
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordSubmit = document.getElementById('passwordSubmit');
+        const passwordError = document.getElementById('passwordError');
+        const bookmarkRibbon = document.getElementById('bookmarkRibbon');
+        const bookmarkMenu = document.getElementById('bookmarkMenu');
+        const soundToggle = document.getElementById('soundToggle');
+        const ambienceToggle = document.getElementById('ambienceToggle');
+        const exportButton = document.getElementById('exportButton');
+
+        // Elementos de audio
+        const openSound = document.getElementById('openSound');
+        const pageSound = document.getElementById('pageSound');
+        const writeSound = document.getElementById('writeSound');
+        const ambienceSound = document.getElementById('ambienceSound');
+        const lockSound = document.getElementById('lockSound');
+
+        // Configuración de audio
+        openSound.volume = 0.6;
+        pageSound.volume = 0.5;
+        writeSound.volume = 0.3;
+        ambienceSound.volume = 0.1;
+        lockSound.volume = 0.7;
+
+        // Verificar si es dispositivo móvil
+        function checkMobile() {
+            isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                openedBook.classList.add('show-single-page');
+            } else {
+                openedBook.classList.remove('show-single-page');
+            }
+        }
+
+        // Inicializar almacenamiento para 100 páginas
+        function initializeStorage() {
+            for (let i = 1; i <= TOTAL_PAGES; i++) {
+                const key = `diary_page_${i}`;
+                if (!localStorage.getItem(key)) {
+                    localStorage.setItem(key, '');
+                }
+            }
+            
+            // Añadir contenido oculto en la página 100
+            if (!localStorage.getItem('diary_page_100') || localStorage.getItem('diary_page_100') === '') {
+                const hiddenMessage = "Para quien encuentre este diario:\n\nLos secretos de la Familia Vertil nunca mueren. Hemos vigilado desde las sombras durante siglos, protegiendo conocimientos que el mundo no está preparado para comprender. Si estás leyendo esto, has sido elegido para continuar nuestro legado.\n\nGuarda bien estas páginas, pues contienen más de lo que los ojos pueden ver. La tinta revela sus secretos solo a aquellos que saben mirar.\n\n- Alaric Vertil, 1673";
+                localStorage.setItem('diary_page_100', hiddenMessage);
+            }
+            
+            console.log(`Inicializadas ${TOTAL_PAGES} páginas del diario en localStorage`);
+        }
+
+        // Guardar contenido de página
+        function savePage(pageNum, content) {
+            const key = `diary_page_${pageNum}`;
+            localStorage.setItem(key, content);
+            
+            // Mostrar confirmación
+            statusMessage.textContent = `Página ${pageNum} guardada`;
+            statusMessage.classList.add('show');
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 1500);
+        }
+
+        // Cargar contenido de página
+        function loadPage(pageNum) {
+            const key = `diary_page_${pageNum}`;
+            return localStorage.getItem(key) || '';
+        }
+
+        // Actualizar páginas mostradas
+        function updatePages() {
+            // Actualizar números de página
+            currentPageLeft.textContent = currentPage;
+            currentPageRight.textContent = currentPage + 1;
+            
+            // Actualizar indicador
+            if (isMobile) {
+                currentPageDisplay.textContent = currentPage;
+            } else {
+                currentPageDisplay.textContent = `${currentPage}-${currentPage + 1}`;
+            }
+            
+            // Cargar contenido para las páginas actuales
+            textLeft.value = loadPage(currentPage);
+            
+            if (currentPage + 1 <= TOTAL_PAGES) {
+                textRight.value = loadPage(currentPage + 1);
+            } else {
+                textRight.value = '';
+            }
+            
+            // Actualizar estado de botones
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage + 1 >= TOTAL_PAGES;
+            
+            // En móvil, mostrar la página apropiada
+            if (isMobile) {
+                if (currentPage % 2 === 0) {
+                    openedBook.classList.add('show-single-page');
+                } else {
+                    openedBook.classList.remove('show-single-page');
+                }
+            }
+            
+            // Aplicar efectos visuales específicos por página
+            applyPageEffects();
+        }
+
+        // Aplicar efectos visuales específicos por página
+        function applyPageEffects() {
+            // Limpiar clases anteriores
+            leftPage.className = 'page left-page';
+            rightPage.className = 'page right-page';
+            
+            // Añadir clases base
+            leftPage.classList.add('left-page');
+            rightPage.classList.add('right-page');
+            
+            // Efectos para páginas específicas (izquierda)
+            if (currentPage === 7) {
+                leftPage.classList.add('stain-coffee');
+            }
+            if (currentPage === 13) {
+                leftPage.classList.add('stain-blood');
+            }
+            if (currentPage === 23) {
+                leftPage.classList.add('water-stain');
+            }
+            if (currentPage === 42) {
+                leftPage.classList.add('torn-corner');
+            }
+            
+            // Efectos para páginas específicas (derecha)
+            if (currentPage + 1 === 7) {
+                rightPage.classList.add('stain-coffee');
+            }
+            if (currentPage + 1 === 13) {
+                rightPage.classList.add('stain-blood');
+            }
+            if (currentPage + 1 === 23) {
+                rightPage.classList.add('water-stain');
+            }
+            if (currentPage + 1 === 42) {
+                rightPage.classList.add('torn-corner');
+            }
+        }
+
+        // Abrir libro con animación
+        function openBook() {
+            if (isBookOpen || !isUnlocked) return;
+            
+            // Reproducir sonido de apertura
+            if (soundsEnabled) {
+                openSound.currentTime = 0;
+                openSound.play();
+            }
+            
+            isBookOpen = true;
+            closedBook.style.display = 'none';
+            openedBook.style.display = 'block';
+            
+            // Activar luz dinámica
+            dynamicLight.style.display = 'block';
+            
+            // Iniciar sonido ambiente
+            if (ambienceEnabled) {
+                ambienceSound.currentTime = 0;
+                ambienceSound.play();
+            }
+            
+            // Animar apertura del libro
+            bookInner.style.transform = 'rotateY(0deg)';
+            leftPage.style.transform = 'rotateY(0deg)';
+            rightPage.style.transform = 'rotateY(0deg)';
+            
+            // Cargar primeras páginas
+            updatePages();
+        }
+
+        // Cerrar libro con animación
+        function closeBook() {
+            if (!isBookOpen) return;
+            
+            // Guardar contenido antes de cerrar
+            savePage(currentPage, textLeft.value);
+            if (currentPage + 1 <= TOTAL_PAGES) {
+                savePage(currentPage + 1, textRight.value);
+            }
+            
+            // Pausar sonido ambiente
+            ambienceSound.pause();
+            
+            // Ocultar luz dinámica
+            dynamicLight.style.display = 'none';
+            
+            // Animar cierre del libro
+            bookInner.style.transform = 'rotateY(90deg)';
+            leftPage.style.transform = 'rotateY(-90deg)';
+            rightPage.style.transform = 'rotateY(90deg)';
+            
+            setTimeout(() => {
+                isBookOpen = false;
+                closedBook.style.display = 'block';
+                openedBook.style.display = 'none';
+                
+                // Restablecer transformaciones para la próxima apertura
+                bookInner.style.transform = '';
+                leftPage.style.transform = '';
+                rightPage.style.transform = '';
+            }, 800);
+        }
+
+        // Navegar a páginas anteriores
+        function prevPage() {
+            if (currentPage > 1) {
+                // Guardar contenido antes de navegar
+                savePage(currentPage, textLeft.value);
+                if (currentPage + 1 <= TOTAL_PAGES) {
+                    savePage(currentPage + 1, textRight.value);
+                }
+                
+                // Reproducir sonido de página
+                if (soundsEnabled) {
+                    pageSound.currentTime = 0;
+                    pageSound.play();
+                }
+                
+                currentPage -= 2;
+                if (currentPage < 1) currentPage = 1;
+                updatePages();
+            }
+        }
+
+        // Navegar a páginas siguientes
+        function nextPage() {
+            if (currentPage + 1 < TOTAL_PAGES) {
+                // Guardar contenido antes de navegar
+                savePage(currentPage, textLeft.value);
+                savePage(currentPage + 1, textRight.value);
+                
+                // Reproducir sonido de página
+                if (soundsEnabled) {
+                    pageSound.currentTime = 0;
+                    pageSound.play();
+                }
+                
+                currentPage += 2;
+                if (currentPage > TOTAL_PAGES) currentPage = TOTAL_PAGES - 1;
+                updatePages();
+            }
+        }
+
+        // Saltar a una página específica
+        function jumpToPage(pageNum) {
+            if (pageNum < 1 || pageNum > TOTAL_PAGES) return;
+            
+            // Guardar contenido actual
+            savePage(currentPage, textLeft.value);
+            if (currentPage + 1 <= TOTAL_PAGES) {
+                savePage(currentPage + 1, textRight.value);
+            }
+            
+            // Ajustar para mostrar dos páginas
+            if (pageNum % 2 === 0) {
+                currentPage = pageNum - 1;
+            } else {
+                currentPage = pageNum;
+            }
+            
+            // Reproducir sonido
+            if (soundsEnabled) {
+                pageSound.currentTime = 0;
+                pageSound.play();
+            }
+            
+            updatePages();
+            bookmarkMenu.classList.remove('active');
+        }
+
+        // Efecto de tinta viva (variación de opacidad)
+        function startInkEffect() {
+            clearInterval(inkVariationInterval);
+            
+            inkVariationInterval = setInterval(() => {
+                const texts = document.querySelectorAll('.diary-text');
+                texts.forEach(text => {
+                    if (document.activeElement === text) {
+                        text.style.opacity = 0.85 + Math.random() * 0.15;
+                        text.classList.add('ink-fade');
+                        
+                        setTimeout(() => {
+                            text.classList.remove('ink-fade');
+                        }, 500);
+                    }
+                });
+            }, 2000);
+        }
+
+        // Crear partículas de polvo
+        function createDustParticles() {
+            const particleCount = isMobile ? 20 : 40;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('dust-particle');
+                
+                // Tamaño y posición aleatorios
+                const size = Math.random() * 4 + 1;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const duration = Math.random() * 30 + 20;
+                const delay = Math.random() * 10;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.opacity = Math.random() * 0.5 + 0.1;
+                particle.style.animation = `float ${duration}s linear ${delay}s infinite`;
+                
+                // Animación CSS para flotar
+                const keyframes = `
+                    @keyframes float {
+                        0% { transform: translate(0, 0) rotate(0deg); }
+                        25% { transform: translate(${Math.random() * 50 - 25}px, ${Math.random() * 50 - 25}px) rotate(90deg); }
+                        50% { transform: translate(${Math.random() * 50 - 25}px, ${Math.random() * 50 - 25}px) rotate(180deg); }
+                        75% { transform: translate(${Math.random() * 50 - 25}px, ${Math.random() * 50 - 25}px) rotate(270deg); }
+                        100% { transform: translate(0, 0) rotate(360deg); }
+                    }
+                `;
+                
+                // Añadir keyframes si no existen
+                if (!document.getElementById('dust-animation')) {
+                    const style = document.createElement('style');
+                    style.id = 'dust-animation';
+                    style.textContent = keyframes;
+                    document.head.appendChild(style);
+                }
+                
+                dustContainer.appendChild(particle);
+                
+                // Comprobar cercanía a la luz periódicamente
+                setInterval(() => {
+                    checkParticleHighlight(particle);
+                }, 100);
+            }
+        }
+
+        // Comprobar si una partícula debe resaltarse
+        function checkParticleHighlight(particle) {
+            if (!isBookOpen) return;
+            
+            const lightRect = dynamicLight.getBoundingClientRect();
+            const particleRect = particle.getBoundingClientRect();
+            
+            const lightCenterX = lightRect.left + lightRect.width / 2;
+            const lightCenterY = lightRect.top + lightRect.height / 2;
+            const particleCenterX = particleRect.left + particleRect.width / 2;
+            const particleCenterY = particleRect.top + particleRect.height / 2;
+            
+            const distance = Math.sqrt(
+                Math.pow(lightCenterX - particleCenterX, 2) + 
+                Math.pow(lightCenterY - particleCenterY, 2)
+            );
+            
+            if (distance < 150) {
+                particle.classList.add('highlight');
+            } else {
+                particle.classList.remove('highlight');
+            }
+        }
+
+        // Seguimiento del mouse para iluminación dinámica
+        function setupLightTracking() {
+            document.addEventListener('mousemove', (e) => {
+                if (!isBookOpen) return;
+                
+                dynamicLight.style.left = `${e.clientX - 100}px`;
+                dynamicLight.style.top = `${e.clientY - 100}px`;
+            });
+            
+            // En móvil, seguir el toque
+            document.addEventListener('touchmove', (e) => {
+                if (!isBookOpen) return;
+                
+                const touch = e.touches[0];
+                dynamicLight.style.left = `${touch.clientX - 100}px`;
+                dynamicLight.style.top = `${touch.clientY - 100}px`;
+            });
+        }
+
+        // Desbloquear el diario
+        function unlockDiary() {
+            const password = passwordInput.value.trim();
+            const correctPassword = "01011673"; // 01/01/1673
+            
+            if (password === correctPassword) {
+                // Reproducir sonido de desbloqueo
+                if (soundsEnabled) {
+                    lockSound.currentTime = 0;
+                    lockSound.play();
+                }
+                
+                isUnlocked = true;
+                lockContainer.classList.add('unlocked');
+                passwordModal.classList.remove('active');
+                passwordInput.value = '';
+                passwordError.classList.remove('show');
+                
+                // Permitir abrir el libro
+                closedBook.style.cursor = 'pointer';
+                document.querySelector('.instruction').textContent = 'Haz clic o pasa el cursor para abrir el diario';
+                
+                // Mostrar mensaje de éxito
+                statusMessage.textContent = '¡Diario desbloqueado!';
+                statusMessage.classList.add('show');
+                setTimeout(() => {
+                    statusMessage.classList.remove('show');
+                }, 2000);
+            } else {
+                passwordError.classList.add('show');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // Exportar diario como JSON
+        function exportDiary() {
+            const diaryData = {};
+            
+            // Recopilar todas las páginas
+            for (let i = 1; i <= TOTAL_PAGES; i++) {
+                diaryData[`page_${i}`] = localStorage.getItem(`diary_page_${i}`) || '';
+            }
+            
+            // Añadir metadatos
+            diaryData.metadata = {
+                title: "Diario de la Familia Vertil",
+                exportDate: new Date().toISOString(),
+                totalPages: TOTAL_PAGES,
+                exportedPages: Object.keys(diaryData).length - 1
+            };
+            
+            // Crear y descargar archivo
+            const dataStr = JSON.stringify(diaryData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `diario_familia_vertil_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            // Mostrar confirmación
+            statusMessage.textContent = 'Diario exportado como JSON';
+            statusMessage.classList.add('show');
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 2000);
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Desbloquear diario
+            lockContainer.addEventListener('click', () => {
+                if (!isUnlocked) {
+                    passwordModal.classList.add('active');
+                    passwordInput.focus();
+                }
+            });
+            
+            // Enviar contraseña
+            passwordSubmit.addEventListener('click', unlockDiary);
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    unlockDiary();
+                }
+            });
+            
+            // Cerrar modal al hacer clic fuera
+            passwordModal.addEventListener('click', (e) => {
+                if (e.target === passwordModal) {
+                    passwordModal.classList.remove('active');
+                    passwordError.classList.remove('show');
+                }
+            });
+            
+            // Abrir libro al hacer clic (si está desbloqueado)
+            closedBook.addEventListener('click', () => {
+                if (isUnlocked) {
+                    openBook();
+                } else {
+                    lockContainer.click();
+                }
+            });
+            
+            // Cerrar libro
+            closeBookBtn.addEventListener('click', closeBook);
+            
+            // Botones de navegación
+            prevBtn.addEventListener('click', prevPage);
+            nextBtn.addEventListener('click', nextPage);
+            
+            // Auto-guardado al escribir
+            textLeft.addEventListener('input', () => {
+                savePage(currentPage, textLeft.value);
+                
+                // Reproducir sonido de escritura (con límite de frecuencia)
+                const now = Date.now();
+                if (soundsEnabled && now - lastKeyTime > 100) {
+                    writeSound.currentTime = 0;
+                    writeSound.play();
+                    lastKeyTime = now;
+                }
+            });
+            
+            textRight.addEventListener('input', () => {
+                if (currentPage + 1 <= TOTAL_PAGES) {
+                    savePage(currentPage + 1, textRight.value);
+                    
+                    // Reproducir sonido de escritura
+                    const now = Date.now();
+                    if (soundsEnabled && now - lastKeyTime > 100) {
+                        writeSound.currentTime = 0;
+                        writeSound.play();
+                        lastKeyTime = now;
+                    }
+                }
+            });
+            
+            // Gestos de deslizamiento para móvil
+            openedBook.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+            
+            openedBook.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, {passive: true});
+            
+            // Cinta marcadora
+            bookmarkRibbon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                bookmarkMenu.classList.toggle('active');
+            });
+            
+            // Opciones del marcador
+            document.querySelectorAll('.bookmark-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const pageNum = parseInt(option.getAttribute('data-page'));
+                    jumpToPage(pageNum);
+                });
+            });
+            
+            // Cerrar menú del marcador al hacer clic fuera
+            document.addEventListener('click', (e) => {
+                if (!bookmarkRibbon.contains(e.target) && !bookmarkMenu.contains(e.target)) {
+                    bookmarkMenu.classList.remove('active');
+                }
+            });
+            
+            // Controles de sonido
+            soundToggle.addEventListener('click', () => {
+                soundsEnabled = !soundsEnabled;
+                soundToggle.classList.toggle('active', soundsEnabled);
+                soundToggle.innerHTML = soundsEnabled ? 
+                    '<i class="fas fa-volume-up"></i>' : 
+                    '<i class="fas fa-volume-mute"></i>';
+                
+                statusMessage.textContent = soundsEnabled ? 'Sonidos activados' : 'Sonidos desactivados';
+                statusMessage.classList.add('show');
+                setTimeout(() => {
+                    statusMessage.classList.remove('show');
+                }, 1500);
+            });
+            
+            ambienceToggle.addEventListener('click', () => {
+                ambienceEnabled = !ambienceEnabled;
+                ambienceToggle.classList.toggle('active', ambienceEnabled);
+                
+                if (isBookOpen) {
+                    if (ambienceEnabled) {
+                        ambienceSound.play();
+                    } else {
+                        ambienceSound.pause();
+                    }
+                }
+                
+                statusMessage.textContent = ambienceEnabled ? 'Ambiente activado' : 'Ambiente desactivado';
+                statusMessage.classList.add('show');
+                setTimeout(() => {
+                    statusMessage.classList.remove('show');
+                }, 1500);
+            });
+            
+            // Botón de exportación
+            exportButton.addEventListener('click', exportDiary);
+            
+            // Redimensionamiento de ventana
+            window.addEventListener('resize', checkMobile);
+            
+            // Atajos de teclado
+            document.addEventListener('keydown', (e) => {
+                if (!isBookOpen) return;
+                
+                // Ctrl+S o Cmd+S para guardar
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    savePage(currentPage, textLeft.value);
+                    if (currentPage + 1 <= TOTAL_PAGES) {
+                        savePage(currentPage + 1, textRight.value);
+                    }
+                }
+                
+                // Teclas de flecha para navegación
+                if (e.key === 'ArrowLeft') prevPage();
+                if (e.key === 'ArrowRight') nextPage();
+                
+                // Escape para cerrar libro
+                if (e.key === 'Escape') closeBook();
+                
+                // E para exportar
+                if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
+                    e.preventDefault();
+                    exportDiary();
+                }
+            });
+            
+            // Efecto de tinta viva al enfocar
+            textLeft.addEventListener('focus', startInkEffect);
+            textRight.addEventListener('focus', startInkEffect);
+        }
+
+        // Manejar gestos de deslizamiento
+        function handleSwipe() {
+            if (!isMobile) return;
+            
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            // Deslizar izquierda (siguiente página)
+            if (diff > swipeThreshold && currentPage + 1 < TOTAL_PAGES) {
+                nextPage();
+            }
+            // Deslizar derecha (página anterior)
+            else if (diff < -swipeThreshold && currentPage > 1) {
+                prevPage();
+            }
+            // Deslizar izquierda desde libro cerrado para abrirlo
+            else if (!isBookOpen && isUnlocked && diff > swipeThreshold * 2) {
+                openBook();
+            }
+        }
+
+        // Inicializar el diario
+        function initDiary() {
+            checkMobile();
+            initializeStorage();
+            updatePages();
+            createDustParticles();
+            setupLightTracking();
+            setupEventListeners();
+            
+            // Verificar si ya estaba desbloqueado
+            const storedUnlock = localStorage.getItem('diary_unlocked');
+            if (storedUnlock === 'true') {
+                isUnlocked = true;
+                lockContainer.classList.add('unlocked');
+                closedBook.style.cursor = 'pointer';
+                document.querySelector('.instruction').textContent = 'Haz clic o pasa el cursor para abrir el diario';
+            }
+            
+            console.log('Diario Exquisito inicializado con efectos inmersivos');
+        }
+
+        // Inicializar cuando cargue la página
+        window.addEventListener('DOMContentLoaded', initDiary);
+        
+        // Guardar estado de desbloqueo
+        window.addEventListener('beforeunload', () => {
+            if (isUnlocked) {
+                localStorage.setItem('diary_unlocked', 'true');
+            }
+        });
+    </script>
+</body>
+</html>
